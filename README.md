@@ -1,69 +1,138 @@
-# Carroll Studios — Projeto Integrador
+<div align="center">
 
-Aplicação desktop em Java que reunirá três projetos do grupo Carroll Studios em um único ponto de entrada:
+<img src="https://img.shields.io/badge/🌌_carroll--studios--integrador-8B5CF6?style=for-the-badge&logoColor=white" alt="carroll-studios-integrador" />
 
-1. **Sistema de login** — autenticação dos usuários.
-2. **Agenda de contatos** — cada conta acessa somente seus próprios contatos.
-3. **Professor Rogério: Fora de Órbita** — jogo com progresso individual por conta.
+<sub>✦ Carroll Studios • Projeto Final de Programação Orientada a Objetos • IFCE Maranguape • 2026.2 ✦</sub>
 
-> **Status:** repositório integrador criado. A integração ainda está em planejamento e auditoria; os projetos originais serão preservados enquanto avaliamos sua estrutura e compatibilidade.
+<br/><br/>
 
-## Objetivo
+<img src="https://readme-typing-svg.demolab.com?font=Poppins&weight=400&size=16&duration=2400&pause=1200&color=C4B5FD&center=true&vCenter=true&width=620&height=30&lines=Tr%C3%AAs+projetos%2C+uma+s%C3%B3+experi%C3%AAncia;Entre+e+explore+o+universo+Carroll+Studios" alt="Frases sobre o projeto integrador" />
 
-Ao iniciar o programa, a pessoa usuária fará login. Depois da autenticação, verá uma tela principal com acesso à Agenda de Contatos e ao jogo. O sistema deverá manter os dados e o progresso associados à conta autenticada.
+</div>
 
-## Repositórios de origem
+<img src="./resources/images/star-divider-1.svg" width="100%" alt="" />
 
-- [Sistema de Login](https://github.com/CarrollStudios/01-sistema-login)
-- [Agenda de Contatos](https://github.com/CarrollStudios/02-agenda-contatos)
-- [Professor Rogério: Fora de Órbita](https://github.com/CarrollStudios/03-professor-rogerio-fora-de-orbita)
+<div align="center"><img src="https://img.shields.io/badge/🪐_Sobre%20este%20reposit%C3%B3rio-8B5CF6?style=for-the-badge&logoColor=white" alt="Sobre este repositório" /></div>
 
-Os repositórios de origem não serão modificados como parte desta etapa inicial.
+<br/>
 
-## Diretrizes de arquitetura
+O **carroll-studios-integrador** reúne os três projetos da Organização **Carroll Studios** em uma única aplicação desktop. A proposta é oferecer um portal de entrada no qual cada usuário faz login e, em seguida, pode acessar a Agenda de Contatos ou o jogo **Professor Rogério: Fora de Órbita**.
 
-- Manter Java como linguagem principal e reaproveitar os módulos existentes sempre que for seguro.
-- Usar MySQL para persistência local, após conferir os DAOs, scripts SQL e modelos atuais.
-- Associar contatos e progresso ao nome de usuário autenticado. O banco deverá garantir que nomes de usuário sejam únicos e que a associação seja consistente.
-- Não armazenar senhas em texto puro; preservar ou adotar armazenamento com hash e salt.
-- Centralizar e padronizar a configuração da conexão com o banco, sem versionar senhas ou credenciais.
-- Verificar dependências, versão do Java e configuração de build antes de escolher a estrutura definitiva.
-- Preparar distribuição multiplataforma para Windows, Linux e macOS, incluindo um runtime Java quando viável.
+<img src="./resources/images/star-divider-2.svg" width="100%" alt="" />
 
-## Banco de dados e primeiro uso
+<div align="center"><img src="https://img.shields.io/badge/🎯_Objetivos-EC4899?style=for-the-badge&logoColor=white" alt="Objetivos" /></div>
 
-A aplicação deverá verificar se o MySQL está instalado, se o serviço está acessível e se a estrutura do banco está preparada. Quando faltar algum requisito, deverá explicar o que é necessário e orientar a configuração, solicitando confirmação antes de executar ações de instalação ou alteração no computador.
+<br/>
 
-Cada instalação terá seu próprio banco local. Portanto, os dados não serão sincronizados automaticamente entre computadores diferentes. Sincronização exigiria um servidor compartilhado ou outro mecanismo adicional.
+- Reunir os projetos em uma aplicação com acesso único.
+- Autenticar o usuário antes de liberar os módulos.
+- Manter os contatos separados por conta.
+- Salvar e recuperar o progresso individual no jogo.
+- Integrar os projetos preservando suas funcionalidades.
+- Facilitar a execução da aplicação em Windows, Linux e macOS.
 
-## Estrutura planejada
+<div align="center"><img src="https://img.shields.io/badge/🧩_M%C3%B3dulos-EC4899?style=for-the-badge&logoColor=white" alt="Módulos" /></div>
 
-A organização final será definida após a auditoria dos três projetos. A intenção é separar responsabilidades em módulos, por exemplo:
+<br/>
 
-- autenticação e sessão;
-- tela inicial / navegação;
-- agenda de contatos;
-- jogo e progresso;
-- configuração e acesso ao banco de dados.
+| Projeto | Descrição |
+| :--- | :--- |
+| [01 — Sistema de Login](https://github.com/CarrollStudios/01-sistema-login) | Portal de autenticação e entrada na aplicação. |
+| [02 — Agenda de Contatos](https://github.com/CarrollStudios/02-agenda-contatos) | Cadastro, organização, pesquisa e gerenciamento de contatos. |
+| [03 — Professor Rogério: Fora de Órbita](https://github.com/CarrollStudios/03-professor-rogerio-fora-de-orbita) | Jogo educativo em que a aluna precisa reconstruir sua nave. |
 
-Não duplicar classes ou mover arquivos dos projetos originais antes de mapear dependências e conflitos.
+<img src="./resources/images/star-divider-3.svg" width="100%" alt="" />
 
-## Desenvolvimento
+<div align="center"><img src="https://img.shields.io/badge/🖥️_Fluxo%20da%20aplica%C3%A7%C3%A3o-6D28D9?style=for-the-badge&logoColor=white" alt="Fluxo da aplicação" /></div>
 
-- `main`: versão estável e integrada.
-- `yasmim`: branch de desenvolvimento para a implementação inicial.
+<br/>
 
-Mudanças maiores deverão ser revisadas antes de entrar em `main`.
+<div align="center">
 
-## Próximas etapas
+```text
+       ┌─────────────────┐
+       │  Tela de Login  │
+       └────────┬────────┘
+                │ Login válido
+                ▼
+       ┌─────────────────┐
+       │  Tela Principal │
+       └────────┬────────┘
+                │
+          ┌─────┴─────┐
+          ▼           ▼
+   ┌────────────┐ ┌────────────────┐
+   │   Agenda   │ │      Jogo      │
+   │ de contatos│ │ Professor      │
+   └────────────┘ │ Rogério        │
+                  └────────────────┘
+```
 
-1. Auditar a estrutura, o código, os arquivos SQL e as dependências dos três repositórios.
-2. Definir a versão Java e a ferramenta de build compatíveis.
-3. Planejar o modelo de dados unificado e a migração sem perda de dados.
-4. Integrar login, agenda e jogo gradualmente.
-5. Testar isolamento de dados entre contas e retomada do progresso.
-6. Preparar e testar os pacotes de distribuição em cada sistema operacional.
+</div>
 
-## Segurança
+<div align="center"><img src="https://img.shields.io/badge/✨_Funcionalidades-EC4899?style=for-the-badge&logoColor=white" alt="Funcionalidades" /></div>
 
-Arquivos locais de configuração com credenciais, senhas, chaves e dados pessoais não devem ser enviados ao Git. Use arquivos de exemplo sem segredos e mantenha as credenciais reais fora do controle de versão.
+<br/>
+
+<div align="center">
+
+| Funcionalidade | Status |
+| :--- | :---: |
+| Reunir os três projetos em um único repositório | 🚧 |
+| Tela de login integrada | 🚧 |
+| Acesso à Agenda e ao jogo pela tela principal | 🚧 |
+| Separação dos contatos por usuário | 🚧 |
+| Salvamento e recuperação do progresso por usuário | 🚧 |
+| Preparação para Windows, Linux e macOS | 🚧 |
+
+</div>
+
+<img src="./resources/images/star-divider-1.svg" width="100%" alt="" />
+
+<div align="center"><img src="https://img.shields.io/badge/🛠️_Tecnologias-6D28D9?style=for-the-badge&logoColor=white" alt="Tecnologias" /></div>
+
+<br/>
+
+<div align="center">
+
+☕ **Java** &nbsp;•&nbsp; 🪟 **Java Swing** &nbsp;•&nbsp; 🗄️ **MySQL** &nbsp;•&nbsp; 🐙 **Git & GitHub**
+
+</div>
+
+<img src="./resources/images/star-divider-2.svg" width="100%" alt="" />
+
+<div align="center"><img src="https://img.shields.io/badge/📂_Estrutura%20do%20Reposit%C3%B3rio-8B5CF6?style=for-the-badge&logoColor=white" alt="Estrutura do Repositório" /></div>
+
+<br/>
+
+```text
+00-carroll-studios-integrador/
+├── README.md
+├── .gitignore
+├── resources/
+│   └── images/
+│       ├── star-divider-1.svg
+│       ├── star-divider-2.svg
+│       └── star-divider-3.svg
+└── docs/
+    └── PLANO-INTEGRACAO.md
+```
+
+<img src="./resources/images/star-divider-3.svg" width="100%" alt="" />
+
+<div align="center"><img src="https://img.shields.io/badge/📌_Desenvolvimento-EC4899?style=for-the-badge&logoColor=white" alt="Desenvolvimento" /></div>
+
+<br/>
+
+Este repositório está em fase de integração. Antes de unir os códigos, serão analisadas as estruturas, dependências, versões do Java e formas de armazenamento de cada projeto. As funcionalidades serão integradas e testadas gradualmente.
+
+- `main`: versão estável do projeto.
+- `yasmim`: branch de desenvolvimento.
+
+<br/>
+
+<div align="center">
+
+✦ **Carroll Studios** • IFCE Maranguape • 2026.2 ✦
+
+</div>
