@@ -9,6 +9,7 @@ public class Conexao {
     /** Conecta ao servidor MySQL sem selecionar um schema, para criar o banco do jogo. */
     public static Connection conectarServidor() {
         try {
+            DriverManager.setLoginTimeout(3);
             Properties propriedades = ConfiguracaoBanco.carregar();
             String urlServidor = ConfiguracaoBanco.obterUrlServidor(
                     ConfiguracaoBanco.obterUrlJogo(propriedades));
