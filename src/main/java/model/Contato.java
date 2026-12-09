@@ -17,6 +17,7 @@ package model;
  */
 public class Contato {
 
+    private int id;
     private String nome;
     private String celular;
     private String email;
@@ -35,6 +36,8 @@ public class Contato {
         this.favorito = favorito;
     }
 
+    public int getId() { return id; }
+    public void setId(int id) { this.id = id; }
     public String getNome() { return nome; }
     public String getCelular() { return celular; }
     public String getEmail() { return email; }
