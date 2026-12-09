@@ -43,7 +43,8 @@ public class Progresso {
     // Quantos puzzles existem por fase (veja Puzzles.java); em cada fase são sorteados 2 (um por peça)
     public static final int PUZZLES_NO_SORTEIO = 6;
 
-    private static final File ARQUIVO = new File(System.getProperty("user.home"), "professor-rogerio-progresso.properties");
+    private static File ARQUIVO = new File(System.getProperty("user.home"), "professor-rogerio-progresso.properties");
+    private static int usuarioAtual = 0;
 
     private static int pecas = 0;                       // quantas peças já foram recuperadas
     private static int oxigenio = OXIGENIO_MAXIMO;      // oxigênio que sobrou
@@ -53,6 +54,16 @@ public class Progresso {
     private static final int[] tentativa = { 1, 1, 1 };     // [fase] = em qual tentativa está (1, 2, 3...)
     private static final int[] progressoQuiz = new int[6];  // [peça] = perguntas do quiz já acertadas
     private static final int[] dicasUsadas = new int[6];    // [peça] = dicas do ET já usadas nela
+
+    /** Seleciona a conta antes de abrir o jogo e separa também o arquivo de reserva por usuário. */
+    public static synchronized void configurarUsuario(int idUsuario) {
+        if (idUsuario <= 0) throw new IllegalArgumentException("ID de usuário inválido.");
+        if (usuarioAtual == idUsuario) return;
+        aguardarBanco();
+        usuarioAtual = idUsuario;
+        ARQUIVO = new File(System.getProperty("user.home"), "professor-rogerio-progresso-" + idUsuario + ".properties");
+        carregar(RepositorioMySQL.criarPadrao(idUsuario));
+    }
 
     // ---- banco de dados (null = sem banco, só arquivo)
     private static RepositorioMySQL repo;
