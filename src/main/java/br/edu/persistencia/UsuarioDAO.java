@@ -13,13 +13,21 @@ import java.util.List;
 
 /** Persistência das contas exclusivamente no arquivo usuarios.txt. */
 public class UsuarioDAO {
-    private final Path arquivo = Paths.get("usuarios.txt");
+    private final Path arquivo;
 
     public UsuarioDAO() {
+        Path pastaDados = Paths.get(System.getProperty("user.home"), ".carrollstudios");
+        Path arquivoAtual = Paths.get("usuarios.txt");
+        this.arquivo = pastaDados.resolve("usuarios.txt");
         try {
+            Files.createDirectories(pastaDados);
+            // Migra o arquivo antigo da pasta de execução sem apagar a cópia original.
+            if (Files.notExists(arquivo) && Files.exists(arquivoAtual)) {
+                Files.copy(arquivoAtual, arquivo, StandardCopyOption.COPY_ATTRIBUTES);
+            }
             if (Files.notExists(arquivo)) Files.createFile(arquivo);
         } catch (IOException e) {
-            throw new IllegalStateException("Não foi possível preparar usuarios.txt.", e);
+            throw new IllegalStateException("Não foi possível preparar o arquivo de contas em " + arquivo, e);
         }
     }
 
