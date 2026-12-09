@@ -45,8 +45,8 @@ public class TelaMenu extends JFrame {
         painel.add(agenda, c);
 
         c.gridy++;
-        JButton jogo = new JButton("Professor Rogério: Fora de Órbita");
-        jogo.addActionListener(e -> {
+        JButton botaoJogo = new JButton("Professor Rogério: Fora de Órbita");
+        botaoJogo.addActionListener(e -> {
             try {
                 jogo.Progresso.configurarUsuario(sessao.getIdUsuario());
                 new jogo.TelaJogo();
@@ -55,7 +55,7 @@ public class TelaMenu extends JFrame {
                         "Jogo", JOptionPane.ERROR_MESSAGE);
             }
         });
-        painel.add(jogo, c);
+        painel.add(botaoJogo, c);
 
         c.gridy++;
         JButton sair = new JButton("Sair da conta");
