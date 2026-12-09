@@ -3,103 +3,129 @@ package br.com.carrollstudios.integrador.telas;
 import br.com.carrollstudios.integrador.sessao.SessaoUsuario;
 import br.edu.modelo.Usuario;
 import br.edu.servico.UsuarioService;
-import javax.swing.*;
-import java.awt.*;
+import br.edu.telas.CampoArredondado;
+import br.edu.telas.Estilo;
+import br.edu.telas.FundoEstrelado;
+
 import java.io.IOException;
+import javax.swing.*;
 
 public class TelaLogin extends JFrame {
     private final UsuarioService usuarioService;
-    private final JTextField campoUsuario = new JTextField(18);
-    private final JPasswordField campoSenha = new JPasswordField(18);
-    private final JLabel aviso = new JLabel(" ");
+    private JTextField campoUsuario;
+    private JPasswordField campoSenha;
+    private JLabel aviso;
 
     public TelaLogin(UsuarioService usuarioService) {
         this.usuarioService = usuarioService;
-        setTitle("Carroll Studios | Entrar");
+        setTitle("Carroll Studios · Login");
         setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
         setResizable(false);
-        setContentPane(criarPainel());
+        ImageIcon icone = Estilo.imagem("/images/logo-simbolo.png", 64);
+        if (icone != null) setIconImage(icone.getImage());
+
+        FundoEstrelado fundo = new FundoEstrelado();
+        montarTela(fundo);
+        setContentPane(fundo);
         pack();
         setLocationRelativeTo(null);
     }
 
-    private JPanel criarPainel() {
-        JPanel painel = new JPanel(new GridBagLayout());
-        painel.setBackground(new Color(13, 11, 30));
-        GridBagConstraints c = new GridBagConstraints();
-        c.gridx = 0; c.gridy = 0; c.insets = new Insets(8, 24, 8, 24);
-        c.fill = GridBagConstraints.HORIZONTAL;
+    private void montarTela(FundoEstrelado fundo) {
+        int x = 48;
+        int largura = 384;
 
-        JLabel titulo = new JLabel("CARROLL STUDIOS", SwingConstants.CENTER);
-        titulo.setForeground(new Color(196, 181, 253));
-        titulo.setFont(new Font("SansSerif", Font.BOLD, 25));
-        painel.add(titulo, c);
+        JLabel cabecalho = Estilo.cabecalho();
+        cabecalho.setBounds(x - 6, 26, 300, 64);
+        fundo.add(cabecalho);
 
-        c.gridy++;
-        JLabel subtitulo = new JLabel("Entre na sua conta", SwingConstants.CENTER);
-        subtitulo.setForeground(Color.WHITE);
-        painel.add(subtitulo, c);
+        JLabel titulo = Estilo.titulo("boas-vindas!");
+        titulo.setBounds(x, 104, largura, 36);
+        fundo.add(titulo);
 
-        c.gridy++;
-        painel.add(rotulo("Usuário"), c);
-        c.gridy++;
-        painel.add(campoUsuario, c);
-        c.gridy++;
-        painel.add(rotulo("Senha (8 caracteres)"), c);
-        c.gridy++;
-        painel.add(campoSenha, c);
+        JLabel subtitulo = Estilo.texto("entre para acessar a agenda e o jogo", 14, Estilo.TEXTO_SUAVE);
+        subtitulo.setBounds(x, 140, largura, 20);
+        fundo.add(subtitulo);
 
-        c.gridy++;
-        aviso.setForeground(new Color(248, 113, 113));
-        painel.add(aviso, c);
+        JLabel rotuloUsuario = Estilo.texto("usuário", 13, new java.awt.Color(0xC9C1F2));
+        rotuloUsuario.setBounds(x, 176, largura, 18);
+        fundo.add(rotuloUsuario);
 
-        c.gridy++;
-        JButton entrar = botao("Entrar");
+        campoUsuario = CampoArredondado.texto("seu usuário", CampoArredondado.ICONE_PESSOA);
+        campoUsuario.setBounds(x, 198, largura, 46);
+        fundo.add(campoUsuario);
+
+        JLabel dicaUsuario = Estilo.texto("de 4 a 12 caracteres", 12, Estilo.TEXTO_DICA);
+        dicaUsuario.setBounds(x, 248, largura, 16);
+        fundo.add(dicaUsuario);
+
+        JLabel rotuloSenha = Estilo.texto("senha", 13, new java.awt.Color(0xC9C1F2));
+        rotuloSenha.setBounds(x, 282, largura, 18);
+        fundo.add(rotuloSenha);
+
+        campoSenha = CampoArredondado.senha("sua senha");
+        campoSenha.setBounds(x, 304, largura, 46);
+        fundo.add(campoSenha);
+
+        JLabel dicaSenha = Estilo.texto("exatamente 8 caracteres", 12, Estilo.TEXTO_DICA);
+        dicaSenha.setBounds(x, 354, largura, 16);
+        fundo.add(dicaSenha);
+
+        aviso = Estilo.caixaAviso();
+        aviso.setBounds(x, 384, largura, 38);
+        fundo.add(aviso);
+
+        JButton entrar = Estilo.botaoRoxo("Entrar");
+        entrar.setBounds(x, 438, largura, 48);
         entrar.addActionListener(e -> entrar());
-        painel.add(entrar, c);
+        fundo.add(entrar);
         getRootPane().setDefaultButton(entrar);
 
-        c.gridy++;
-        JButton cadastro = new JButton("Criar uma conta");
+        JButton cadastro = Estilo.link("não tem conta?", "cadastre-se");
+        cadastro.setBounds(x, 500, largura, 30);
         cadastro.addActionListener(e -> {
             new TelaCadastro(usuarioService).setVisible(true);
             dispose();
         });
-        painel.add(cadastro, c);
-        return painel;
-    }
-
-    private JLabel rotulo(String texto) {
-        JLabel label = new JLabel(texto);
-        label.setForeground(new Color(196, 181, 253));
-        return label;
-    }
-
-    private JButton botao(String texto) {
-        JButton b = new JButton(texto);
-        b.setBackground(new Color(139, 92, 246));
-        b.setForeground(Color.WHITE);
-        b.setFocusPainted(false);
-        return b;
+        fundo.add(cadastro);
     }
 
     private void entrar() {
         String nome = campoUsuario.getText().trim();
         String senha = new String(campoSenha.getPassword());
+        if (nome.isEmpty() || senha.isEmpty()) {
+            mostrarAviso("preencha o usuário e a senha.");
+            return;
+        }
+        if (nome.length() < 4 || nome.length() > 12) {
+            mostrarAviso("o usuário deve ter de 4 a 12 caracteres.");
+            return;
+        }
+        if (senha.length() != 8) {
+            mostrarAviso("a senha deve ter exatamente 8 caracteres.");
+            return;
+        }
+
         try {
             Usuario usuario = usuarioService.autenticar(nome, senha);
             if (usuario == null) {
-                aviso.setText("Usuário ou senha incorretos.");
+                mostrarAviso("usuário ou senha incorretos.");
                 campoSenha.setText("");
                 return;
             }
-            SessaoUsuario sessao = new SessaoUsuario(usuario.getId(), usuario.getUsuario());
-            new TelaMenu(sessao).setVisible(true);
+            new TelaMenu(new SessaoUsuario(usuario.getId(), usuario.getUsuario())).setVisible(true);
             dispose();
         } catch (IOException | RuntimeException e) {
-            JOptionPane.showMessageDialog(this,
-                    "Não foi possível acessar usuarios.txt.\n" + e.getMessage(),
-                    "Erro no login", JOptionPane.ERROR_MESSAGE);
+            mostrarAviso("não foi possível acessar usuarios.txt.");
         }
+    }
+
+    private void mostrarAviso(String mensagem) {
+        aviso.setText(mensagem);
+        aviso.setVisible(true);
+    }
+
+    public static void main(String[] args) {
+        SwingUtilities.invokeLater(() -> new TelaLogin(new UsuarioService()).setVisible(true));
     }
 }
