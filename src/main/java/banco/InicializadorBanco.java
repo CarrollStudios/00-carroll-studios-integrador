@@ -43,9 +43,9 @@ public class InicializadorBanco {
         try {
             Properties propriedades = carregarConfiguracoes();
 
-            String url = propriedades.getProperty("db.url");
-            String usuario = propriedades.getProperty("db.usuario");
-            String senha = propriedades.getProperty("db.senha");
+            String url = ConfiguracaoBanco.obterUrlAgenda(propriedades);
+            String usuario = ConfiguracaoBanco.obterUsuario(propriedades);
+            String senha = ConfiguracaoBanco.obterSenha(propriedades);
 
             try (Connection conexao = DriverManager.getConnection(
                     obterUrlServidor(url), usuario, senha)) {
@@ -69,9 +69,9 @@ public class InicializadorBanco {
         try {
             Properties propriedades = carregarConfiguracoes();
 
-            String url = propriedades.getProperty("db.url");
-            String usuario = propriedades.getProperty("db.usuario");
-            String senha = propriedades.getProperty("db.senha");
+            String url = ConfiguracaoBanco.obterUrlAgenda(propriedades);
+            String usuario = ConfiguracaoBanco.obterUsuario(propriedades);
+            String senha = ConfiguracaoBanco.obterSenha(propriedades);
 
             try (Connection conexao = DriverManager.getConnection(
                     obterUrlServidor(url), usuario, senha);
@@ -111,9 +111,9 @@ public class InicializadorBanco {
         try {
             Properties propriedades = carregarConfiguracoes();
 
-            String url = propriedades.getProperty("db.url");
-            String usuario = propriedades.getProperty("db.usuario");
-            String senha = propriedades.getProperty("db.senha");
+            String url = ConfiguracaoBanco.obterUrlAgenda(propriedades);
+            String usuario = ConfiguracaoBanco.obterUsuario(propriedades);
+            String senha = ConfiguracaoBanco.obterSenha(propriedades);
 
             try (Connection conexao = DriverManager.getConnection(
                     obterUrlServidor(url), usuario, senha);
