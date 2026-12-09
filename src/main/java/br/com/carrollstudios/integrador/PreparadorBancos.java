@@ -30,8 +30,9 @@ public final class PreparadorBancos {
             JOptionPane.showMessageDialog(parent,
                     "O MySQL ainda não está configurado. O login continuará funcionando; "
                     + "a agenda ficará indisponível e o jogo usará o salvamento local.\n\n"
-                    + "Para habilitar o MySQL, copie config.properties.example para config.properties "
-                    + "e preencha as credenciais. Nenhuma instalação ou configuração será feita sem sua autorização.",
+                    + "Para habilitar o MySQL, copie config.properties.example para: "
+                    + ConfiguracaoBanco.caminhoConfiguracao() + " e preencha as credenciais. "
+                    + "Nenhuma instalação ou criação de banco será feita sem sua autorização.",
                     "Configuração do MySQL", JOptionPane.INFORMATION_MESSAGE);
             return;
         }
