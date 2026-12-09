@@ -80,6 +80,11 @@ public class RepositorioMySQL {
 
     /** Cria o repositório de verdade. Devolve null se não for possível conectar (jogo usa só o arquivo). */
     public static RepositorioMySQL criarPadrao() {
+        return criarPadrao(ID_USUARIO_PADRAO);
+    }
+
+    public static RepositorioMySQL criarPadrao(int idUsuario) {
+        if (idUsuario <= 0) throw new IllegalArgumentException("ID de usuário inválido.");
         try {
             java.sql.DriverManager.setLoginTimeout(3);
             java.sql.Connection teste = Conexao.conectar();
@@ -88,7 +93,7 @@ public class RepositorioMySQL {
             }
             teste.close();
             return new RepositorioMySQL(new PartidaDAO(), new TentativaFaseDAO(), new TentativaPuzzleDAO(),
-                    new EventoPuzzleDAO(), new ConsultaProgressoDAO(), ID_USUARIO_PADRAO);
+                    new EventoPuzzleDAO(), new ConsultaProgressoDAO(), idUsuario);
         } catch (Throwable e) {
             System.out.println("Banco indisponível, usando só o arquivo local: " + e);
             return null;
