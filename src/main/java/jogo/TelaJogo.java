@@ -22,7 +22,7 @@ public class TelaJogo extends JFrame {
 	public TelaJogo() {
 		
 		setTitle("Professor Rogério: Fora de Órbita");
-		setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
+		setDefaultCloseOperation(JFrame.DISPOSE_ON_CLOSE);
 		setResizable(false);
 		
 		// Ícone da janela: o símbolo da Carroll Studios (no lugar da xícara do Java)
