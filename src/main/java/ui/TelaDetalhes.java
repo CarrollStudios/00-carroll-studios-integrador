@@ -124,7 +124,7 @@ public class TelaDetalhes extends JPanel {
         estrela.addMouseListener(new MouseAdapter() {
             @Override
             public void mouseClicked(MouseEvent e) {
-                contato.setFavorito(!contato.isFavorito());
+                janela.alterarFavorito(contato);
                 estrela.repaint();
             }
         });
