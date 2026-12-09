@@ -80,7 +80,7 @@ public class Progresso {
     }
 
     static {
-        carregar(RepositorioMySQL.criarPadrao());
+        carregar(null);
         Runtime.getRuntime().addShutdownHook(new Thread(() -> {
             fila.shutdown();
             try {
