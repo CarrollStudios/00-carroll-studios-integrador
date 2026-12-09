@@ -9,15 +9,25 @@ import java.util.Properties;
 
 /** Carrega as configurações locais dos dois bancos sem guardar credenciais no código. */
 public final class ConfiguracaoBanco {
-    private static final Path ARQUIVO = Paths.get("config.properties");
+    private static final Path CONFIG_LOCAL = Paths.get("config.properties");
+    private static final Path CONFIG_USUARIO = Paths.get(
+            System.getProperty("user.home"), ".carrollstudios", "config.properties");
+
     private ConfiguracaoBanco() { }
 
+    /** Usa a configuração da pasta de execução se existir; senão, usa a pasta pessoal. */
+    public static Path caminhoConfiguracao() {
+        return Files.exists(CONFIG_LOCAL) ? CONFIG_LOCAL : CONFIG_USUARIO;
+    }
+
     public static Properties carregar() throws IOException {
-        if (Files.notExists(ARQUIVO)) {
-            throw new IOException("Arquivo config.properties não encontrado. Copie config.properties.example e informe os dados do MySQL.");
+        Path arquivo = caminhoConfiguracao();
+        Files.createDirectories(arquivo.toAbsolutePath().getParent());
+        if (Files.notExists(arquivo)) {
+            throw new IOException("Arquivo de configuração não encontrado em: " + arquivo);
         }
         Properties propriedades = new Properties();
-        try (InputStream entrada = Files.newInputStream(ARQUIVO)) {
+        try (InputStream entrada = Files.newInputStream(arquivo)) {
             propriedades.load(entrada);
         }
         return propriedades;
