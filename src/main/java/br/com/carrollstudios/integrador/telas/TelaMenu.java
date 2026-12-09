@@ -18,8 +18,7 @@ import javax.swing.*;
  * - Projeto Livre (o jogo Professor Rogério Fora de Órbita)
  * - Voltar (volta para o login)
  *
- * POR ENQUANTO os cartões da agenda e do jogo só mostram um aviso:
- * os três projetos ainda vão ser juntados num programa só.
+ * Os cartões abrem os módulos integrados usando a identidade autenticada.
  */
 public class TelaMenu extends JFrame {
 
@@ -88,9 +87,17 @@ public class TelaMenu extends JFrame {
 
     private void abrirAgenda(SessaoUsuario sessao) {
         try {
-            new ui.JanelaAgenda(sessao).setVisible(true);
+            ui.JanelaAgenda janela = new ui.JanelaAgenda(sessao);
+            janela.addWindowListener(new java.awt.event.WindowAdapter() {
+                @Override public void windowClosed(java.awt.event.WindowEvent e) {
+                    setVisible(true);
+                }
+            });
+            setVisible(false);
+            janela.setVisible(true);
         } catch (RuntimeException erro) {
-            JOptionPane.showMessageDialog(this, "Não foi possível abrir a agenda.\\n" + erro.getMessage(),
+            setVisible(true);
+            JOptionPane.showMessageDialog(this, "Não foi possível abrir a agenda.\n" + erro.getMessage(),
                     "Agenda", JOptionPane.ERROR_MESSAGE);
         }
     }
@@ -98,9 +105,16 @@ public class TelaMenu extends JFrame {
     private void abrirJogo(SessaoUsuario sessao) {
         try {
             jogo.Progresso.configurarUsuario(sessao.getIdUsuario());
-            new jogo.TelaJogo();
+            setVisible(false);
+            jogo.TelaJogo janela = new jogo.TelaJogo();
+            janela.addWindowListener(new java.awt.event.WindowAdapter() {
+                @Override public void windowClosed(java.awt.event.WindowEvent e) {
+                    setVisible(true);
+                }
+            });
         } catch (RuntimeException erro) {
-            JOptionPane.showMessageDialog(this, "Não foi possível abrir o jogo.\\n" + erro.getMessage(),
+            setVisible(true);
+            JOptionPane.showMessageDialog(this, "Não foi possível abrir o jogo.\n" + erro.getMessage(),
                     "Jogo", JOptionPane.ERROR_MESSAGE);
         }
     }
