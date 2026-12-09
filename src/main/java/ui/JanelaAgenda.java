@@ -1,37 +1,36 @@
 package ui;
 
 import java.awt.Image;
+import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
 
 import javax.swing.ImageIcon;
 import javax.swing.JFrame;
+import javax.swing.JOptionPane;
 import javax.swing.JPanel;
 
+import br.com.carrollstudios.integrador.sessao.SessaoUsuario;
+import br.edu.controle.AgendaController;
+import br.edu.dao.ContatoDAO;
+import br.edu.modelo.Categoria;
+import java.sql.SQLException;
 import model.Contato;
 
-/**
- * JanelaAgenda: a janela da agenda (a "televisao", como a TelaJogo no jogo).
- * Ela fica aberta o tempo todo e TROCA a tela que aparece dentro dela.
- *
- * Caminho entre as telas:
- *   inicial --(+)--> novo contato --(salvar)--> inicial
- *   inicial --(card ou estrela)--> detalhes --(editar)--> editar --(salvar)--> detalhes
- *   detalhes --(excluir)--> aviso "excluir contato?" --(excluir)--> inicial
- *
- * A TelaInicial e criada uma vez so e guardada aqui, para a lista
- * de contatos nao se perder quando vamos para outra tela e voltamos.
- */
+/** Janela da agenda conectada à conta autenticada. */
 public class JanelaAgenda extends JFrame {
 
+    private final SessaoUsuario sessao;
+    private final AgendaController controller;
     private TelaInicial telaInicial;
 
-    public JanelaAgenda() {
+    public JanelaAgenda(SessaoUsuario sessao) {
         super("Agenda de Contatos • Carroll Studios");
-        setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
+        this.sessao = sessao;
+        this.controller = new AgendaController(new ContatoDAO(), sessao.getNomeUsuario());
+        setDefaultCloseOperation(JFrame.DISPOSE_ON_CLOSE);
         setResizable(false);
 
-        // icone da janela (o simbolo da Carroll Studios)
         java.net.URL caminho = getClass().getResource("/images/logo-simbolo.png");
         if (caminho != null) {
             List<Image> icones = new ArrayList<>();
@@ -41,62 +40,133 @@ public class JanelaAgenda extends JFrame {
 
         telaInicial = new TelaInicial(this);
         trocarTela(telaInicial);
-        pack();                       // ajusta a janela ao tamanho da tela
-        setLocationRelativeTo(null);  // abre no meio do monitor
+        pack();
+        setLocationRelativeTo(null);
+        addWindowListener(new java.awt.event.WindowAdapter() {
+            @Override public void windowClosed(java.awt.event.WindowEvent e) {
+                controller.encerrar();
+            }
+        });
     }
 
-    // ---------- TROCAR DE TELA ----------
+    public SessaoUsuario getSessao() { return sessao; }
+
+    public List<Contato> carregarContatos() {
+        List<Contato> resultado = new ArrayList<>();
+        try {
+            for (br.edu.modelo.Contato original : controller.listarContatos()) {
+                resultado.add(paraTela(original));
+            }
+        } catch (SQLException | RuntimeException e) {
+            JOptionPane.showMessageDialog(this,
+                    "Não foi possível carregar os contatos. Verifique a configuração do MySQL.\n" + e.getMessage(),
+                    "Erro na agenda", JOptionPane.ERROR_MESSAGE);
+        }
+        return resultado;
+    }
+
+    private Contato paraTela(br.edu.modelo.Contato original) {
+        String aniversario = original.getAniversario() == null ? ""
+                : String.format("%02d/%02d", original.getAniversario().getDayOfMonth(),
+                        original.getAniversario().getMonthValue());
+        Contato contato = new Contato(original.getNome(), original.getTelefone(),
+                original.getEmail(), original.getObservacao(), aniversario, original.isFavorito());
+        contato.setId(original.getIdContato());
+        return contato;
+    }
+
+    private br.edu.modelo.Contato paraBanco(Contato tela) {
+        br.edu.modelo.Contato contato = new br.edu.modelo.Contato();
+        contato.setIdContato(tela.getId());
+        contato.setLoginUsuario(sessao.getNomeUsuario());
+        contato.setNome(tela.getNome());
+        contato.setTelefone(tela.getCelular());
+        contato.setEmail(tela.getEmail());
+        contato.setObservacao(tela.getObservacao());
+        contato.setFavorito(tela.isFavorito());
+        String data = tela.getAniversario();
+        if (data != null && !data.isBlank()) {
+            String[] partes = data.split("/");
+            contato.setAniversario(LocalDate.of(2000, Integer.parseInt(partes[1]), Integer.parseInt(partes[0])));
+        }
+        return contato;
+    }
+
+    private void recarregar() {
+        telaInicial.recarregar(carregarContatos());
+    }
 
     public void mostrarInicial() {
-        telaInicial.atualizar(); // redesenha (algum favorito pode ter mudado)
+        telaInicial.atualizar();
         trocarTela(telaInicial);
     }
 
-    public void mostrarNovoContato() {
-        trocarTela(new TelaNovoContato(this));
-    }
-
-    public void mostrarDetalhes(Contato contato) {
-        trocarTela(new TelaDetalhes(this, contato));
-    }
-
-    public void mostrarEditar(Contato contato) {
-        trocarTela(new TelaEditarContato(this, contato));
-    }
-
-    // ---------- AVISO "EXCLUIR CONTATO?" ----------
+    public void mostrarNovoContato() { trocarTela(new TelaNovoContato(this)); }
+    public void mostrarDetalhes(Contato contato) { trocarTela(new TelaDetalhes(this, contato)); }
+    public void mostrarEditar(Contato contato) { trocarTela(new TelaEditarContato(this, contato)); }
 
     public void perguntarExcluir(Contato contato) {
         setGlassPane(new AvisoExcluir(this, contato));
         getGlassPane().setVisible(true);
     }
 
-    public void fecharAviso() {
-        getGlassPane().setVisible(false);
-    }
+    public void fecharAviso() { getGlassPane().setVisible(false); }
 
-    // ---------- O QUE AS TELAS PEDEM (depois: viram chamadas ao back-end) ----------
-
-    // novo contato -> "salvar contato"   (back-end: adicionar)
     public void salvarNovoContato(Contato novo) {
-        mostrarInicial();
-        telaInicial.adicionarContato(novo);
+        try {
+            if (!controller.adicionarContato(paraBanco(novo))) {
+                throw new SQLException("Os dados do contato não foram aceitos.");
+            }
+            recarregar();
+            mostrarInicial();
+        } catch (SQLException | RuntimeException e) {
+            JOptionPane.showMessageDialog(this, "Não foi possível salvar o contato.\n" + e.getMessage(),
+                    "Erro na agenda", JOptionPane.ERROR_MESSAGE);
+        }
     }
 
-    // editar contato -> "salvar alteracoes"   (back-end: alterar)
     public void salvarEdicao(Contato antigo, Contato alterado) {
-        telaInicial.substituirContato(antigo, alterado);
-        mostrarDetalhes(alterado);
+        alterado.setId(antigo.getId());
+        try {
+            if (!controller.atualizarContato(paraBanco(alterado))) {
+                throw new SQLException("O contato não foi atualizado.");
+            }
+            recarregar();
+            mostrarDetalhes(alterado);
+        } catch (SQLException | RuntimeException e) {
+            JOptionPane.showMessageDialog(this, "Não foi possível atualizar o contato.\n" + e.getMessage(),
+                    "Erro na agenda", JOptionPane.ERROR_MESSAGE);
+        }
     }
 
-    // aviso -> "excluir"   (back-end: excluir)
+    public void alterarFavorito(Contato contato) {
+        try {
+            boolean novoEstado = !contato.isFavorito();
+            if (!controller.alterarFavorito(contato.getId(), novoEstado)) {
+                throw new SQLException("O favorito não foi atualizado.");
+            }
+            contato.setFavorito(novoEstado);
+            telaInicial.atualizar();
+        } catch (SQLException | RuntimeException e) {
+            JOptionPane.showMessageDialog(this, "Não foi possível alterar o favorito.\n" + e.getMessage(),
+                    "Erro na agenda", JOptionPane.ERROR_MESSAGE);
+        }
+    }
+
     public void excluirContato(Contato contato) {
         fecharAviso();
-        telaInicial.removerContato(contato);
-        mostrarInicial();
+        try {
+            if (!controller.excluirContato(contato.getId())) {
+                throw new SQLException("O contato não foi excluído.");
+            }
+            recarregar();
+            mostrarInicial();
+        } catch (SQLException | RuntimeException e) {
+            JOptionPane.showMessageDialog(this, "Não foi possível excluir o contato.\n" + e.getMessage(),
+                    "Erro na agenda", JOptionPane.ERROR_MESSAGE);
+        }
     }
 
-    // Tira a tela atual e coloca a nova no lugar
     private void trocarTela(JPanel tela) {
         setContentPane(tela);
         revalidate();
