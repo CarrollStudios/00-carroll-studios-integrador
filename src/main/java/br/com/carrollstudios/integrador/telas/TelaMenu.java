@@ -36,13 +36,13 @@ public class TelaMenu extends JFrame {
         }
 
         FundoEstrelado fundo = new FundoEstrelado();
-        montarTela(fundo, sessao.getNomeUsuario());
+        montarTela(fundo, sessao);
         setContentPane(fundo);
         pack();
         setLocationRelativeTo(null);
     }
 
-    private void montarTela(FundoEstrelado fundo, String usuario) {
+    private void montarTela(FundoEstrelado fundo, SessaoUsuario sessao) {
         int x = 48;
         int largura = 384;
 
@@ -51,7 +51,7 @@ public class TelaMenu extends JFrame {
         fundo.add(cabecalho);
 
         // Mostra o nome de quem entrou (ex.: "olá, gih26!") com a estrelinha desenhada do lado.
-        JLabel titulo = Estilo.titulo("olá, " + usuario.toLowerCase() + "!");
+        JLabel titulo = Estilo.titulo("olá, " + sessao.getNomeUsuario().toLowerCase() + "!");
         titulo.setIcon(Estilo.estrela(16, Estilo.TEXTO));
         titulo.setHorizontalTextPosition(SwingConstants.LEFT); // texto à esquerda, estrela à direita
         titulo.setIconTextGap(10);
