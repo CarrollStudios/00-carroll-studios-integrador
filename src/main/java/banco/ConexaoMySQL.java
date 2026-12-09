@@ -9,6 +9,7 @@ public class ConexaoMySQL {
     /** Conexão exclusiva com o banco da agenda de contatos. */
     public static Connection conectar() {
         try {
+            DriverManager.setLoginTimeout(3);
             Properties propriedades = ConfiguracaoBanco.carregar();
             return DriverManager.getConnection(
                     ConfiguracaoBanco.obterUrlAgenda(propriedades),
