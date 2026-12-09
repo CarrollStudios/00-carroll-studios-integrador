@@ -306,7 +306,7 @@ public class TelaInicial extends JPanel {
     public void recarregar(List<Contato> atualizados) {
         contatos.clear();
         contatos.addAll(atualizados);
-        campoBusca.setText(\"\");
+        campoBusca.setText("");
         buscar();
     }
 
