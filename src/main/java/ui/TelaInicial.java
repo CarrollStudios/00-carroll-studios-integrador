@@ -57,7 +57,7 @@ public class TelaInicial extends JPanel {
         setBackground(Tema.FUNDO);
         setPreferredSize(new Dimension(LARGURA, ALTURA));
 
-        carregarContatos();
+        contatos.addAll(janela.carregarContatos());
 
         // JLayeredPane: deixa o botao "+" flutuando POR CIMA da lista
         JLayeredPane camadas = new JLayeredPane();
@@ -76,20 +76,7 @@ public class TelaInicial extends JPanel {
         mostrarContatos(contatos);
     }
 
-    /**
-     * Hoje: contatos de exemplo (com os campos combinados com a equipe).
-     * Depois: aqui vai entrar a chamada ao metodo do back-end que lista os contatos.
-     */
-    private void carregarContatos() {
-        contatos.add(new Contato("ana lima", "(85) 99811-2233", "ana@email.com", "prima", "05/08", true));
-        contatos.add(new Contato("bruno costa", "(85) 99123-4567", "bruno@email.com", "colega de POO", "12/03", true));
-        contatos.add(new Contato("carla dias", "(85) 98234-1122", "carla@email.com", "", "20/11", false));
-        contatos.add(new Contato("diego alves", "(85) 99876-5544", "diego@email.com", "vizinho", "", true));
-        contatos.add(new Contato("lia souza", "(85) 98765-4321", "lia@email.com", "melhor amiga", "02/02", true));
-        contatos.add(new Contato("theo martins", "(85) 99654-7788", "theo@email.com", "", "", true));
-    }
-
-    // Monta a parte de cima e a lista, uma embaixo da outra (BoxLayout vertical)
+    // Os contatos são carregados do MySQL pela janela da agenda.\n\n    // Monta a parte de cima e a lista, uma embaixo da outra (BoxLayout vertical)
     private JPanel montarConteudo() {
         JPanel conteudo = new JPanel();
         conteudo.setOpaque(false);
@@ -284,8 +271,8 @@ public class TelaInicial extends JPanel {
     // Clicou na estrela do card: liga ou desliga o favorito
     // (depois: chamar o metodo do back-end que salva essa mudanca no banco)
     private void trocarFavorito(Contato c) {
-        c.setFavorito(!c.isFavorito());
-        buscar(); // redesenha a lista e a constelacao
+        janela.alterarFavorito(c);
+        buscar();
     }
 
     // Entrega para a constelacao so os contatos favoritos
@@ -314,6 +301,13 @@ public class TelaInicial extends JPanel {
         campoBusca.setText(""); // limpa a busca e mostra a lista toda
         buscar();
         destacarContato(novo);
+    }
+
+    public void recarregar(List<Contato> atualizados) {
+        contatos.clear();
+        contatos.addAll(atualizados);
+        campoBusca.setText(\"\");
+        buscar();
     }
 
     // Chamado quando voltamos para esta tela (um favorito pode ter mudado nos detalhes)
