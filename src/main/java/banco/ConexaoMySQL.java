@@ -1,39 +1,24 @@
-
 package banco;
 
 import java.sql.Connection;
 import java.sql.DriverManager;
 import java.sql.SQLException;
-import java.io.FileInputStream;
-import java.io.IOException;
 import java.util.Properties;
 
 public class ConexaoMySQL {
-
+    /** Conexão exclusiva com o banco da agenda de contatos. */
     public static Connection conectar() {
-
-        Properties propriedades = new Properties();
-
-        try (FileInputStream arquivo = new FileInputStream("config.properties")) {
-
-            propriedades.load(arquivo);
-
-            String url = propriedades.getProperty("db.url");
-            String usuario = propriedades.getProperty("db.usuario");
-            String senha = propriedades.getProperty("db.senha");
-
-            Connection conexao = DriverManager.getConnection(url, usuario, senha);
-
-            System.out.println("Conexão com o banco realizada com sucesso!");
-
-            return conexao;
-
-        } catch (IOException e) {
-            System.out.println("Erro ao carregar config.properties: " + e.getMessage());
+        try {
+            Properties propriedades = ConfiguracaoBanco.carregar();
+            return DriverManager.getConnection(
+                    ConfiguracaoBanco.obterUrlAgenda(propriedades),
+                    ConfiguracaoBanco.obterUsuario(propriedades),
+                    ConfiguracaoBanco.obterSenha(propriedades));
+        } catch (java.io.IOException | IllegalStateException e) {
+            System.out.println("Configuração do banco da agenda indisponível: " + e.getMessage());
             return null;
-
         } catch (SQLException e) {
-            System.out.println("Erro ao conectar com o banco: " + e.getMessage());
+            System.out.println("Erro ao conectar ao banco da agenda: " + e.getMessage());
             return null;
         }
     }
