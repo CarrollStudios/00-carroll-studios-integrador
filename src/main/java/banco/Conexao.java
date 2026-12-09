@@ -25,9 +25,9 @@ public class Conexao {
             return null;
         }
 
-        String url = propriedades.getProperty("URL");
-        String usuario = propriedades.getProperty("USUARIO");
-        String senha = propriedades.getProperty("SENHA");
+        String url = propriedades.getProperty("db.url", propriedades.getProperty("URL"));
+        String usuario = propriedades.getProperty("db.usuario", propriedades.getProperty("USUARIO"));
+        String senha = propriedades.getProperty("db.senha", propriedades.getProperty("SENHA"));
 
         if (url == null || usuario == null || senha == null) {
             System.out.println("Configuracoes do banco incompletas.");
