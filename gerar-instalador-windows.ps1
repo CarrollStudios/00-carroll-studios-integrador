@@ -8,7 +8,7 @@ if (!$jpackage) { throw 'jpackage nao encontrado. Use o JDK 17 completo.' }
 if (!(Get-Command candle.exe -ErrorAction SilentlyContinue) -or !(Get-Command light.exe -ErrorAction SilentlyContinue)) {
     $locais = @()
     if ($env:WIX) { $locais += (Join-Path $env:WIX 'bin') }
-    foreach ($base in @($env:ProgramFiles, {env:ProgramFiles(x86)})) {
+    foreach ($base in @($env:ProgramFiles, ${env:ProgramFiles(x86)})) {
         if ($base) {
             $locais += @(Get-ChildItem -LiteralPath $base -Directory -Filter 'WiX Toolset v3*' -ErrorAction SilentlyContinue | ForEach-Object { Join-Path $_.FullName 'bin' })
         }
