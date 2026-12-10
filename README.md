@@ -136,3 +136,12 @@ Este repositório está em fase de integração. Antes de unir os códigos, ser�
 ✦ **Carroll Studios** • IFCE Maranguape • 2026.2 ✦
 
 </div>
+
+## Inicialização assistida (em testes)
+
+- Windows: abra o PowerShell na pasta do projeto e execute `powershell.exe -NoProfile -ExecutionPolicy RemoteSigned -File .\iniciar.ps1` ou tente abrir `iniciar.bat`. Se uma política corporativa bloquear scripts, consulte o administrador; não desative a política global.
+- Linux/macOS: execute `bash iniciar.sh` na pasta do projeto.
+- O inicializador verifica Java, javac, Maven e a porta local 3306. A porta aberta não comprova que o servidor seja MySQL nem que as credenciais estejam corretas. É necessário JDK 17 ou superior.
+- No Windows, o WinGet pode auxiliar na instalação de Java e Maven; em outros casos são abertas instruções oficiais. O MySQL exige configuração assistida pelo instalador oficial. Após instalar, reabra o terminal e execute novamente.
+- Configure um usuário MySQL local autorizado a criar os bancos e tabelas do projeto em `config.properties`, seguindo o exemplo. Não publique credenciais. Não exponha o servidor à internet.
+- A execução usa Maven para compilar e iniciar a classe principal do integrador. A instalação e a execução ainda precisam ser validadas em cada sistema operacional.
