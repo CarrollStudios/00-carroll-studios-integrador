@@ -33,15 +33,33 @@ public final class ConfiguracaoBanco {
         return propriedades;
     }
 
-    public static String obterUrlAgenda(Properties p) { return obrigatoria(p, "db.url.agenda"); }
-    public static String obterUrlJogo(Properties p) { return obrigatoria(p, "db.url.jogo"); }
+    public static String obterUrlAgenda(Properties p) { return ajustarUrlLocal(obrigatoria(p, "db.url.agenda")); }
+    public static String obterUrlJogo(Properties p) { return ajustarUrlLocal(obrigatoria(p, "db.url.jogo")); }
     public static String obterUsuario(Properties p) { return obrigatoria(p, "db.usuario"); }
     public static String obterSenha(Properties p) { return p.getProperty("db.senha", ""); }
 
     public static String obterUrlServidor(String urlBanco) {
-        int separador = urlBanco.lastIndexOf('/');
-        if (separador < 0) throw new IllegalArgumentException("URL JDBC inválida: " + urlBanco);
-        return urlBanco.substring(0, separador + 1);
+        int consulta = urlBanco.indexOf('?');
+        String base = consulta < 0 ? urlBanco : urlBanco.substring(0, consulta);
+        int separador = base.lastIndexOf('/');
+        if (separador < 0) throw new IllegalArgumentException("URL JDBC inválida.");
+        return base.substring(0, separador + 1)
+                + (consulta < 0 ? "" : urlBanco.substring(consulta));
+    }
+
+    // Compatibilidade com configuracoes antigas do projeto, apenas no MySQL local.
+    // Prefere TLS; a recuperacao RSA fica restrita ao servidor de loopback.
+    private static String ajustarUrlLocal(String url) {
+        if (!url.matches("(?i)jdbc:mysql://(?:localhost|127\\.0\\.0\\.1|\\[::1\\])(?::[0-9]+)?/[^?]*(?:\\?.*)?")) {
+            return url;
+        }
+        if (!url.matches("(?i).*([?&])sslMode=.*")) {
+            url = url.replaceAll("(?i)([?&])useSSL=false(?=&|$)", "$1sslMode=PREFERRED");
+        }
+        if (!url.matches("(?i).*([?&])allowPublicKeyRetrieval=.*")) {
+            url += (url.contains("?") ? "&" : "?") + "allowPublicKeyRetrieval=true";
+        }
+        return url;
     }
 
     private static String obrigatoria(Properties p, String chave) {

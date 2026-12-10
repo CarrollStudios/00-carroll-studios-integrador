@@ -2,10 +2,10 @@
 # O arquivo config.properties real não deve ser enviado ao Git.
 
 # Banco da agenda
-db.url.agenda=jdbc:mysql://localhost:3306/agenda_contatos?useSSL=false&serverTimezone=UTC
+db.url.agenda=jdbc:mysql://localhost:3306/agenda_contatos?sslMode=PREFERRED&serverTimezone=UTC
 
 # Banco do jogo (nome de schema deve corresponder ao script SQL do jogo)
-db.url.jogo=jdbc:mysql://localhost:3306/professor_rogerio?useSSL=false&serverTimezone=UTC
+db.url.jogo=jdbc:mysql://localhost:3306/professor_rogerio?sslMode=PREFERRED&serverTimezone=UTC
 
 # Credenciais do usuário MySQL local
 db.usuario=SEU_USUARIO_MYSQL

@@ -1,3 +1,4 @@
+param([switch]$SomenteDependencias)
 $ErrorActionPreference = 'Stop'
 Set-Location $PSScriptRoot
 function Require-Tool($name, $package, $url) {
@@ -33,6 +34,7 @@ if ($maven) { $mavenPath = $maven.Source } else {
 }
 if (!(Test-Path $mavenPath)) { throw 'Maven nao encontrado apos preparacao.' }
 Write-Host 'Maven disponivel.'
+if ($SomenteDependencias) { exit 0 }
 if (-not (Test-NetConnection localhost -Port 3306 -InformationLevel Quiet -WarningAction SilentlyContinue)) {
     Write-Host 'MySQL local nao respondeu na porta 3306.'
     if ((Read-Host 'Deseja abrir a pagina oficial para instalar ou configurar o MySQL? [s/N]') -match '^[sS]$') {

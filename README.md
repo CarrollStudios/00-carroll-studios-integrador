@@ -78,12 +78,14 @@ O **carroll-studios-integrador** reúne os três projetos da Organização **Car
 
 | Funcionalidade | Status |
 | :--- | :---: |
-| Reunir os três projetos em um único repositório | 🚧 |
-| Tela de login integrada | 🚧 |
-| Acesso à Agenda e ao jogo pela tela principal | 🚧 |
-| Separação dos contatos por usuário | 🚧 |
-| Salvamento e recuperação do progresso por usuário | 🚧 |
-| Preparação para Windows, Linux e macOS | 🚧 |
+| Reunir os três projetos em um único repositório | ✅ |
+| Tela de login integrada | ✅ |
+| Acesso à Agenda e ao jogo pela tela principal | ✅ |
+| Separação dos contatos por usuário | ✅ |
+| Salvamento e recuperação do progresso por usuário | ✅ |
+| Aplicativo portátil Windows com ícone oficial | ✅ |
+| Aplicativo portátil Linux | ✅ |
+| Empacotamento macOS (ainda não testado) | 🚧 |
 
 </div>
 
@@ -109,6 +111,14 @@ O **carroll-studios-integrador** reúne os três projetos da Organização **Car
 00-carroll-studios-integrador/
 ├── README.md
 ├── .gitignore
+├── pom.xml
+├── iniciar.ps1
+├── iniciar.sh
+├── empacotar-windows.ps1
+├── empacotar-unix.sh
+├── config.properties.example
+├── ferramentas/
+├── src/main/
 ├── resources/
 │   └── images/
 │       ├── star-divider-1.svg
@@ -124,7 +134,7 @@ O **carroll-studios-integrador** reúne os três projetos da Organização **Car
 
 <br/>
 
-Este repositório está em fase de integração. Antes de unir os códigos, serão analisadas as estruturas, dependências, versões do Java e formas de armazenamento de cada projeto. As funcionalidades serão integradas e testadas gradualmente.
+Os três módulos estão integrados. Login, agenda, progresso do jogo e configuração gráfica do MySQL foram validados manualmente no Windows. A equipe também testou a execução no Linux e confirmou o funcionamento após a correção da autenticação do MySQL. A distribuição utiliza aplicativos portáteis específicos para cada sistema operacional. O macOS ainda não foi testado.
 
 - `main`: versão estável do projeto.
 - `yasmim`: branch de desenvolvimento.
@@ -137,11 +147,64 @@ Este repositório está em fase de integração. Antes de unir os códigos, ser�
 
 </div>
 
-## Inicialização assistida (em testes)
+## Como executar o Carroll Studios
 
-- Windows: abra o PowerShell na pasta do projeto e execute `powershell.exe -NoProfile -ExecutionPolicy RemoteSigned -File .\iniciar.ps1` ou tente abrir `iniciar.bat`. Se uma política corporativa bloquear scripts, consulte o administrador; não desative a política global.
-- Linux/macOS: execute `bash iniciar.sh` na pasta do projeto.
-- O inicializador verifica Java, javac, Maven e a porta local 3306. A porta aberta não comprova que o servidor seja MySQL nem que as credenciais estejam corretas. É necessário JDK 17 ou superior.
-- No Windows, o WinGet pode auxiliar na instalação de Java e Maven; em outros casos são abertas instruções oficiais. O MySQL exige configuração assistida pelo instalador oficial. Após instalar, reabra o terminal e execute novamente.
-- Configure um usuário MySQL local autorizado a criar os bancos e tabelas do projeto em `config.properties`, seguindo o exemplo. Não publique credenciais. Não exponha o servidor à internet.
-- A execução usa Maven para compilar e iniciar a classe principal do integrador. A instalação e a execução ainda precisam ser validadas em cada sistema operacional.
+O aplicativo portátil inclui o runtime Java. O terminal é utilizado para preparar e gerar o pacote pela primeira vez (ou após atualizar o código). Não é necessário abrir o terminal a cada utilização. Não é necessário WiX nem instalador nativo para este fluxo.
+
+### 1. Clonar o projeto
+
+Instale o Git, abra o terminal na pasta onde deseja guardar o projeto e execute:
+
+```bash
+git clone https://github.com/CarrollStudios/00-carroll-studios-integrador.git
+cd 00-carroll-studios-integrador
+```
+
+A branch principal (`main`) contém a versão destinada à entrega. Não é necessário trocar de branch.
+
+### 2. Windows (Git Bash)
+
+Prepare o JDK 17 e o Maven, caso ainda não estejam disponíveis:
+
+```bash
+powershell.exe -NoProfile -ExecutionPolicy RemoteSigned -File ./iniciar.ps1 -SomenteDependencias
+```
+
+Autorize as instalações necessárias. Se o script solicitar, reabra o terminal na pasta do projeto e execute novamente. Depois de confirmar `Maven disponivel`, gere o aplicativo:
+
+```bash
+powershell.exe -NoProfile -ExecutionPolicy RemoteSigned -File ./empacotar-windows.ps1
+explorer.exe "$(cygpath -w "$PWD/target/distribuicao/CarrollStudios")"
+```
+
+No Explorador de Arquivos, abra `CarrollStudios.exe` com dois cliques. Mantenha as pastas `app` e `runtime` junto ao executável.
+
+### 3. Linux e macOS (terminal Bash)
+
+Instale o [JDK 17 completo](https://adoptium.net/) e o [Apache Maven](https://maven.apache.org/install.html) adequados ao sistema e à arquitetura. Confira `java -version`, `mvn -version` e `jpackage --version`.
+
+```bash
+bash empacotar-unix.sh
+```
+
+- **Linux:** abra `target/distribuicao/CarrollStudios/CarrollStudios.desktop` pelo gerenciador de arquivos, se este aceitar atalhos locais. Pode ser necessário permitir a execução do atalho. Alternativamente, execute `target/distribuicao/CarrollStudios/bin/CarrollStudios`. O atalho utiliza o caminho absoluto da pasta em que foi gerado.
+- **macOS:** abra `target/distribuicao/CarrollStudios.app` no Finder. A aplicação local não tem assinatura de distribuição ou notarização; as políticas de segurança do macOS podem restringir a abertura.
+
+O fluxo foi testado no Linux pela equipe. O script para macOS está preparado, mas ainda não foi validado por falta de um computador com esse sistema. Gere o pacote no sistema e arquitetura em que será utilizado.
+
+### 4. MySQL e primeiro acesso
+
+Instale o [MySQL Server](https://dev.mysql.com/downloads/mysql/) localmente, caso ainda não esteja instalado, e mantenha o serviço em execução na porta 3306. Ao abrir o aplicativo, informe um usuário MySQL autorizado a criar os bancos e tabelas e sua senha na janela de configuração. Autorize a criação dos bancos quando solicitada.
+
+Os dados de acesso ao MySQL são guardados em configuração local; não compartilhe esse arquivo. As contas do aplicativo ficam em `~/.carrollstudios/usuarios.txt`. A agenda utiliza o MySQL, e o jogo possui alternativa de salvamento local. Sem MySQL, a agenda fica indisponível.
+
+Após o primeiro acesso, abra o aplicativo diretamente pelo ícone, sem recompilar. Ao gerar uma nova versão, feche o aplicativo antes de rodar o script; a pasta `target` será recriada. Não guarde arquivos pessoais em `target`.
+
+### Estado dos testes
+
+- Windows: integração, persistência por conta, execução portátil, ícone oficial e configuração gráfica do MySQL validados manualmente; recomenda-se repetir o teste após a última correção de autenticação JDBC.
+- Linux: execução e conexão com o banco validadas pela equipe após a correção de autenticação.
+- macOS: empacotamento previsto, sem teste em equipamento real.
+- Instalação do MySQL em uma máquina limpa: validação completa pendente.
+
+Para desenvolvimento, os scripts antigos `iniciar.ps1` e `iniciar.sh` continuam disponíveis. O fluxo recomendado para a entrega é o pacote portátil, sem WiX.

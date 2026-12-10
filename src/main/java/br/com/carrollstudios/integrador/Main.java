@@ -10,6 +10,7 @@ public class Main {
     public static void main(String[] args) {
         SwingUtilities.invokeLater(() -> {
             try {
+                ConfiguradorMySQL.configurarSeNecessario();
                 PreparadorBancos.preparar(null);
                 UsuarioService usuarioService = new UsuarioService();
                 new TelaLogin(usuarioService).setVisible(true);
