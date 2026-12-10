@@ -47,8 +47,8 @@ public final class ConfiguradorMySQL {
             char[] caracteres = senha.getPassword();
             Properties nova = new Properties();
             nova.putAll(anterior);
-            nova.putIfAbsent("db.url.agenda", "jdbc:mysql://localhost:3306/agenda_contatos?useSSL=false&serverTimezone=UTC");
-            nova.putIfAbsent("db.url.jogo", "jdbc:mysql://localhost:3306/professor_rogerio?useSSL=false&serverTimezone=UTC");
+            nova.putIfAbsent("db.url.agenda", "jdbc:mysql://localhost:3306/agenda_contatos?sslMode=PREFERRED&serverTimezone=UTC");
+            nova.putIfAbsent("db.url.jogo", "jdbc:mysql://localhost:3306/professor_rogerio?sslMode=PREFERRED&serverTimezone=UTC");
             nova.setProperty("db.usuario", usuario.getText().trim());
             nova.setProperty("db.senha", new String(caracteres));
             Arrays.fill(caracteres, '\0');
@@ -82,8 +82,10 @@ public final class ConfiguradorMySQL {
         String usuario = ConfiguracaoBanco.obterUsuario(p);
         String senha = ConfiguracaoBanco.obterSenha(p);
         for (String url : new String[]{ConfiguracaoBanco.obterUrlAgenda(p), ConfiguracaoBanco.obterUrlJogo(p)}) {
-            try (Connection c = DriverManager.getConnection(ConfiguracaoBanco.obterUrlServidor(url)
-                    + "?connectTimeout=3000&socketTimeout=5000", usuario, senha)) {
+            String servidor = ConfiguracaoBanco.obterUrlServidor(url);
+            try (Connection c = DriverManager.getConnection(servidor
+                    + (servidor.contains("?") ? "&" : "?")
+                    + "connectTimeout=3000&socketTimeout=5000", usuario, senha)) {
                 if (!c.isValid(3)) throw new SQLException("Conexão inválida");
             }
         }
