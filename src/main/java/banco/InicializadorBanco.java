@@ -24,7 +24,7 @@ public class InicializadorBanco {
     }
 
     private static String obterUrlServidor(String url) {
-        return url.substring(0, url.lastIndexOf("/") + 1);
+        return ConfiguracaoBanco.obterUrlServidor(url);
     }
 
     // VERIFICAR VERSÃO DO MYSQL
