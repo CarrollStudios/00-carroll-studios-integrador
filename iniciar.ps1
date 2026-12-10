@@ -26,8 +26,7 @@ if ($maven) { $mavenPath = $maven.Source } else {
             Invoke-WebRequest -UseBasicParsing -Uri $url -OutFile $zip
             Invoke-WebRequest -UseBasicParsing -Uri "$url.sha512" -OutFile "$zip.sha512"
             $expected = ((Get-Content "$zip.sha512" -Raw).Trim() -split '\s+')[0]
-            if ($expected -notmatch '^[a-fA-F0-9]{128}$'
- -or (Get-FileHash $zip -Algorithm SHA512).Hash -ne $expected) { throw 'Checksum SHA512 invalido.' }
+            if ($expected -notmatch '^[a-fA-F0-9]{128}$' -or (Get-FileHash $zip -Algorithm SHA512).Hash -ne $expected) { throw 'Checksum SHA512 invalido.' }
             Expand-Archive -Path $zip -DestinationPath $base -Force
         } finally { Remove-Item $zip,"$zip.sha512" -ErrorAction SilentlyContinue }
     }
