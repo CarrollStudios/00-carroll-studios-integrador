@@ -8,7 +8,6 @@ import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.sql.Statement;
 
-import java.io.FileInputStream;
 import java.io.IOException;
 
 import java.util.Properties;
@@ -21,15 +20,7 @@ public class InicializadorBanco {
     private static Properties carregarConfiguracoes()
             throws IOException {
 
-        Properties propriedades = new Properties();
-
-        try (FileInputStream arquivo =
-                new FileInputStream("config.properties")) {
-
-            propriedades.load(arquivo);
-        }
-
-        return propriedades;
+        return ConfiguracaoBanco.carregar();
     }
 
     private static String obterUrlServidor(String url) {
@@ -93,9 +84,7 @@ public class InicializadorBanco {
             return false;
 
         } catch (IOException | SQLException e) {
-            System.out.println("Erro ao verificar banco: "
-                    + e.getMessage());
-            return false;
+            throw new IllegalStateException("Não foi possível verificar o banco da agenda.", e);
         }
     }
 
@@ -158,9 +147,7 @@ public class InicializadorBanco {
         try (Connection conexao = ConexaoMySQL.conectar()) {
 
             if (conexao == null) {
-                System.out.println(
-                        "Não foi possível conectar ao banco.");
-                return false;
+                throw new IllegalStateException("Não foi possível conectar ao banco da agenda.");
             }
 
             try (PreparedStatement comando =
@@ -182,9 +169,7 @@ public class InicializadorBanco {
             return false;
 
         } catch (SQLException e) {
-            System.out.println("Erro ao verificar tabela: "
-                    + e.getMessage());
-            return false;
+            throw new IllegalStateException("Não foi possível verificar a tabela de contatos.", e);
         }
     }
 
