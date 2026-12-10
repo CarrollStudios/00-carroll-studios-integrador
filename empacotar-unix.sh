@@ -42,6 +42,25 @@ jpackage --type app-image --name CarrollStudios --input target/package-input \
 
 if [ "$plataforma" = linux ]; then
   echo "Aplicativo: target/distribuicao/CarrollStudios/bin/CarrollStudios"
+  # Atalho local para gerenciadores de arquivos que aceitam .desktop.
+  pasta="$(cd target/distribuicao/CarrollStudios && pwd)"
+  cp target/CarrollStudios.png "$pasta/CarrollStudios.png"
+  # Escapa caracteres especiais de Exec no formato Desktop Entry.
+  executavel="$(printf '%s' "$pasta/bin/CarrollStudios" | sed -e 's/\\/\\\\\\\\/g' -e 's/["$\x60]/\\\\&/g' -e 's/%/%%/g')"
+  cat > "$pasta/CarrollStudios.desktop" <<EOF
+[Desktop Entry]
+Type=Application
+Name=Carroll Studios
+Comment=Login, agenda e jogo
+Exec="$executavel"
+Icon=$pasta/CarrollStudios.png
+Terminal=false
+Categories=Utility;Education;
+EOF
+  chmod +x "$pasta/CarrollStudios.desktop"
+  echo "Atalho: $pasta/CarrollStudios.desktop"
+  echo "Se necessario, permita a execucao no gerenciador de arquivos."
+
 else
   echo "Aplicativo: target/distribuicao/CarrollStudios.app"
 fi
