@@ -83,8 +83,9 @@ O **carroll-studios-integrador** reúne os três projetos da Organização **Car
 | Acesso à Agenda e ao jogo pela tela principal | ✅ |
 | Separação dos contatos por usuário | ✅ |
 | Salvamento e recuperação do progresso por usuário | ✅ |
-| Aplicativo portátil Windows (ícone atualizado em validação) | ✅ / 🚧 |
-| Empacotamento Linux e macOS (sem validação funcional) | 🚧 |
+| Aplicativo portátil Windows com ícone oficial | ✅ |
+| Aplicativo portátil Linux | ✅ |
+| Empacotamento macOS (ainda não testado) | 🚧 |
 
 </div>
 
@@ -133,7 +134,7 @@ O **carroll-studios-integrador** reúne os três projetos da Organização **Car
 
 <br/>
 
-Os três módulos estão integrados. Login, agenda, progresso do jogo e configuração gráfica do MySQL foram validados manualmente no Windows. A distribuição utiliza aplicativos portáteis específicos para cada sistema operacional.
+Os três módulos estão integrados. Login, agenda, progresso do jogo e configuração gráfica do MySQL foram validados manualmente no Windows. A equipe também testou a execução no Linux e confirmou o funcionamento após a correção da autenticação do MySQL. A distribuição utiliza aplicativos portáteis específicos para cada sistema operacional. O macOS ainda não foi testado.
 
 - `main`: versão estável do projeto.
 - `yasmim`: branch de desenvolvimento.
@@ -159,7 +160,7 @@ git clone https://github.com/CarrollStudios/00-carroll-studios-integrador.git
 cd 00-carroll-studios-integrador
 ```
 
-Durante a revisão da versão 1.1.0, execute também `git switch yasmim` para acessar os scripts novos. Após a integração na `main`, use a branch principal.
+A branch principal (`main`) contém a versão destinada à entrega. Não é necessário trocar de branch.
 
 ### 2. Windows (Git Bash)
 
@@ -189,7 +190,7 @@ bash empacotar-unix.sh
 - **Linux:** abra `target/distribuicao/CarrollStudios/CarrollStudios.desktop` pelo gerenciador de arquivos, se este aceitar atalhos locais. Pode ser necessário permitir a execução do atalho. Alternativamente, execute `target/distribuicao/CarrollStudios/bin/CarrollStudios`. O atalho utiliza o caminho absoluto da pasta em que foi gerado.
 - **macOS:** abra `target/distribuicao/CarrollStudios.app` no Finder. A aplicação local não tem assinatura de distribuição ou notarização; as políticas de segurança do macOS podem restringir a abertura.
 
-Os scripts para Linux/macOS estão preparados, mas ainda não foram validados nesses sistemas. Gere o pacote no sistema e arquitetura em que será utilizado.
+O fluxo foi testado no Linux pela equipe. O script para macOS está preparado, mas ainda não foi validado por falta de um computador com esse sistema. Gere o pacote no sistema e arquitetura em que será utilizado.
 
 ### 4. MySQL e primeiro acesso
 
@@ -201,8 +202,9 @@ Após o primeiro acesso, abra o aplicativo diretamente pelo ícone, sem recompil
 
 ### Estado dos testes
 
-- Windows: integração, persistência por conta, execução portátil e configuração gráfica do MySQL testadas; novo ícone em validação.
-- Linux/macOS: scripts de empacotamento preparados; compilação e execução reais pendentes de testes.
+- Windows: integração, persistência por conta, execução portátil, ícone oficial e configuração gráfica do MySQL validados manualmente; recomenda-se repetir o teste após a última correção de autenticação JDBC.
+- Linux: execução e conexão com o banco validadas pela equipe após a correção de autenticação.
+- macOS: empacotamento previsto, sem teste em equipamento real.
 - Instalação do MySQL em uma máquina limpa: validação completa pendente.
 
 Para desenvolvimento, os scripts antigos `iniciar.ps1` e `iniciar.sh` continuam disponíveis. O fluxo recomendado para a entrega é o pacote portátil, sem WiX.
